@@ -1,0 +1,71 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Humanbound: Behavioral Drift Detected",
+    "description": "Triggers when statistical behavioral drift is detected in an AI agent's responses. Drift may indicate model updates, prompt changes, or adversarial influence on the agent's behavior.",
+    "severity": "Medium",
+    "enabled": true,
+    "query": "AISecurityEvents_CL\n| where EventType != 'connector.healthcheck'\n| where EventType == 'drift.detected'\n| project TimeGenerated, Title, Description, ProjectId, AgentResourceId, Account, Host, DriftMagnitude, RawPayload",
+    "queryFrequency": "PT1H",
+    "queryPeriod": "PT1H",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT6H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "DefenseEvasion"
+    ],
+    "techniques": [],
+    "alertRuleTemplateName": null,
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT24H",
+        "matchingMethod": "Selected",
+        "groupByEntities": [],
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [
+          "ProjectId"
+        ]
+      }
+    },
+    "eventGroupingSettings": {
+      "aggregationKind": "AlertPerResult"
+    },
+    "customDetails": {
+      "ProjectId": "ProjectId",
+      "DriftMagnitude": "DriftMagnitude"
+    },
+    "entityMappings": [
+      {
+        "entityType": "AzureResource",
+        "fieldMappings": [
+          {
+            "identifier": "ResourceId",
+            "columnName": "AgentResourceId"
+          }
+        ]
+      },
+      {
+        "entityType": "Account",
+        "fieldMappings": [
+          {
+            "identifier": "Name",
+            "columnName": "Account"
+          }
+        ]
+      },
+      {
+        "entityType": "Host",
+        "fieldMappings": [
+          {
+            "identifier": "HostName",
+            "columnName": "Host"
+          }
+        ]
+      }
+    ]
+  }
+}

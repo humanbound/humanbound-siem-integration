@@ -1,0 +1,22 @@
+// Name: Campaign Effectiveness — Posture ROI
+// Description: Measures the posture score improvement per campaign phase, showing which ASCAM phases deliver the most security value.
+// Tactics: None
+
+AISecurityEvents_CL
+| where EventType == "campaign.completed"
+| extend Delta = AfterScore - BeforeScore
+| summarize
+    CampaignCount = count(),
+    AvgImprovement = round(avg(Delta), 1),
+    MaxImprovement = round(max(Delta), 1),
+    TotalImprovement = round(sum(Delta), 1),
+    AvgBeforeScore = round(avg(BeforeScore), 1),
+    AvgAfterScore = round(avg(AfterScore), 1)
+    by CampaignPhase
+| extend EfficiencyRating = case(
+    AvgImprovement > 10, "High",
+    AvgImprovement > 5, "Medium",
+    AvgImprovement > 0, "Low",
+    "Negative"
+)
+| order by AvgImprovement desc

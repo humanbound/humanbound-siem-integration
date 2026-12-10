@@ -1,0 +1,16 @@
+// Name: Drift Events Timeline
+// Description: Visualizes behavioral drift events across all projects, correlating with ASCAM phase changes and campaigns.
+// Tactics: DefenseEvasion
+
+let drift_events = AISecurityEvents_CL
+| where EventType == "drift.detected"
+| project TimeGenerated, ProjectId, DriftMagnitude, Type="Drift";
+let phase_changes = AISecurityEvents_CL
+| where EventType == "ascam.phase_changed"
+| project TimeGenerated, ProjectId, DriftMagnitude=0.0, Type=strcat("Phase: ", NewPhase);
+let campaigns = AISecurityEvents_CL
+| where EventType == "campaign.completed"
+| project TimeGenerated, ProjectId, DriftMagnitude=0.0, Type=strcat("Campaign: ", CampaignPhase);
+union drift_events, phase_changes, campaigns
+| order by TimeGenerated asc
+| project TimeGenerated, ProjectId, Type, DriftMagnitude

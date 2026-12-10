@@ -1,0 +1,17 @@
+// Name: Framework Coverage — OWASP / ATLAS / NIST / EU AI Act
+// Description: Summarises open findings by the frameworks derived at ingest, so a CISO can report OWASP LLM Top 10, MITRE ATLAS, NIST AI RMF and EU AI Act coverage from one query.
+// Tactics: None
+
+AISecurityEvents_CL
+| where EventType startswith "finding."
+| where isnotempty(OwaspId)
+| summarize
+    Findings = count(),
+    Critical = countif(Severity == "critical"),
+    High = countif(Severity == "high"),
+    Projects = dcount(ProjectId),
+    AtlasTechniques = make_set(AtlasTechnique, 20),
+    NistFunction = any(NistFunction),
+    EuAiActTier = any(EuAiActTier)
+    by OwaspId, OwaspCategory
+| order by Critical desc, Findings desc

@@ -1,0 +1,14 @@
+// Name: Posture Degradation Trends
+// Description: Tracks projects with declining security posture scores over time, identifying agents that need attention.
+// Tactics: Impact
+
+AISecurityEvents_CL
+| where EventType == "posture.grade_changed"
+| project TimeGenerated, ProjectId, OldGrade, NewGrade, PostureScore
+| order by TimeGenerated asc
+| serialize
+| extend PreviousScore = prev(PostureScore, 1)
+| where isnotnull(PreviousScore) and PostureScore < PreviousScore
+| extend ScoreDrop = round(PreviousScore - PostureScore, 1)
+| project TimeGenerated, ProjectId, OldGrade, NewGrade, PostureScore, ScoreDrop
+| order by ScoreDrop desc

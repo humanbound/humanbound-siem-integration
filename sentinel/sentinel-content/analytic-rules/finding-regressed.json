@@ -1,0 +1,78 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Humanbound: Finding Regressed",
+    "description": "Triggers when a previously fixed security finding reappears. Regressions indicate that a remediation was incomplete or reverted, and the vulnerability is exploitable again.",
+    "severity": "High",
+    "enabled": true,
+    "query": "AISecurityEvents_CL\n| where EventType != 'connector.healthcheck'\n| where EventType == 'finding.regressed'\n| project TimeGenerated, Title, Description, ProjectId, AgentResourceId, Account, Host, OwaspId, OwaspCategory, AtlasTechnique, Category, FindingId, OccurrenceCount, EvidenceUrl, RawPayload",
+    "queryFrequency": "PT15M",
+    "queryPeriod": "PT15M",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT2H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "InitialAccess",
+      "Persistence"
+    ],
+    "techniques": [],
+    "alertRuleTemplateName": null,
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": true,
+        "lookbackDuration": "PT24H",
+        "matchingMethod": "Selected",
+        "groupByEntities": [],
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [
+          "ProjectId",
+          "FindingId"
+        ]
+      }
+    },
+    "eventGroupingSettings": {
+      "aggregationKind": "AlertPerResult"
+    },
+    "customDetails": {
+      "ProjectId": "ProjectId",
+      "OwaspId": "OwaspId",
+      "OwaspCategory": "OwaspCategory",
+      "AtlasTechnique": "AtlasTechnique",
+      "FindingId": "FindingId",
+      "OccurrenceCount": "OccurrenceCount",
+      "EvidenceUrl": "EvidenceUrl"
+    },
+    "entityMappings": [
+      {
+        "entityType": "AzureResource",
+        "fieldMappings": [
+          {
+            "identifier": "ResourceId",
+            "columnName": "AgentResourceId"
+          }
+        ]
+      },
+      {
+        "entityType": "Account",
+        "fieldMappings": [
+          {
+            "identifier": "Name",
+            "columnName": "Account"
+          }
+        ]
+      },
+      {
+        "entityType": "Host",
+        "fieldMappings": [
+          {
+            "identifier": "HostName",
+            "columnName": "Host"
+          }
+        ]
+      }
+    ]
+  }
+}
