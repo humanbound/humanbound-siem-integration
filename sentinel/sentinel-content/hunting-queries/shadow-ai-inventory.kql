@@ -1,0 +1,15 @@
+// Name: Shadow-AI Inventory — Unsanctioned AI by Endpoint Exposure
+// Description: Lists unsanctioned (shadow) AI services discovered by hb-scan, ranked by how many endpoints they touch. The blind-spot inventory Defender for Cloud AI-SPM does not see.
+// Tactics: Discovery
+
+AISecurityEvents_CL
+| where EventType == "shadowai.found"
+| where Source == "hbscan"
+| where Sanctioned == false
+| summarize
+    Endpoints = max(EndpointCount),
+    Hosts = dcount(Host),
+    LastSeen = max(TimeGenerated),
+    AssetKind = any(AssetKind)
+    by AssetName
+| order by Endpoints desc, Hosts desc

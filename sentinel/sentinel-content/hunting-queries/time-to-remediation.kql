@@ -1,0 +1,25 @@
+// Name: Time to Remediation Estimation
+// Description: Estimates remediation velocity by measuring the gap between finding creation and subsequent posture improvements.
+// Tactics: None
+
+let findings_per_day = AISecurityEvents_CL
+| where EventType startswith "finding."
+| summarize NewFindings=count() by ProjectId, Day=bin(TimeGenerated, 1d);
+let posture_per_day = AISecurityEvents_CL
+| where EventType == "posture.grade_changed"
+| project ProjectId, Day=bin(TimeGenerated, 1d), PostureScore, NewGrade;
+findings_per_day
+| join kind=leftouter posture_per_day on ProjectId, Day
+| summarize
+    TotalFindings = sum(NewFindings),
+    PostureReadings = count(),
+    AvgPosture = round(avg(PostureScore), 1),
+    BestGrade = min(NewGrade),
+    WorstGrade = max(NewGrade)
+    by ProjectId
+| extend RemediationVelocity = case(
+    AvgPosture > 75, "Fast",
+    AvgPosture > 50, "Moderate",
+    "Slow"
+)
+| order by AvgPosture desc

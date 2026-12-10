@@ -1,0 +1,17 @@
+// Name: Top OWASP Categories by Failure Count
+// Description: Identifies which OWASP LLM Top 10 categories have the most findings, helping prioritize remediation efforts.
+// Tactics: InitialAccess, Execution
+
+AISecurityEvents_CL
+| where EventType startswith "finding."
+| where isnotempty(OwaspCategory)
+| summarize
+    TotalFindings = count(),
+    Critical = countif(Severity == "critical"),
+    High = countif(Severity == "high"),
+    Regressions = countif(EventType == "finding.regressed"),
+    Projects = dcount(ProjectId)
+    by OwaspCategory
+| extend RiskScore = (Critical * 4) + (High * 3) + (Regressions * 5)
+| order by RiskScore desc
+| take 10

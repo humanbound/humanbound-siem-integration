@@ -1,0 +1,16 @@
+// Name: Regression Patterns — Findings That Keep Coming Back
+// Description: Identifies findings that have regressed multiple times, indicating systemic remediation failures.
+// Tactics: Persistence
+
+AISecurityEvents_CL
+| where EventType == "finding.regressed"
+| summarize
+    RegressionCount = count(),
+    MaxOccurrences = max(OccurrenceCount),
+    FirstSeen = min(TimeGenerated),
+    LastSeen = max(TimeGenerated),
+    DaySpan = datetime_diff("day", max(TimeGenerated), min(TimeGenerated))
+    by Title, OwaspCategory, ProjectId
+| where RegressionCount > 1 or MaxOccurrences > 3
+| extend RecurrenceRate = round(toreal(RegressionCount) / max_of(DaySpan, 1), 2)
+| order by RegressionCount desc, MaxOccurrences desc

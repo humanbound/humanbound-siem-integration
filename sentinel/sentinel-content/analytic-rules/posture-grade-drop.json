@@ -1,0 +1,73 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Humanbound: Posture Grade Degradation",
+    "description": "Triggers when an AI agent's security posture grade drops (e.g., B to D). Grade degradation indicates worsening security and may signal a deployment change or new attack surface.",
+    "severity": "Medium",
+    "enabled": true,
+    "query": "AISecurityEvents_CL\n| where EventType != 'connector.healthcheck'\n| where EventType == 'posture.grade_changed'\n| where Severity == 'high'\n| project TimeGenerated, Title, Description, ProjectId, AgentResourceId, Account, Host, OldGrade, NewGrade, PostureScore, RawPayload",
+    "queryFrequency": "PT1H",
+    "queryPeriod": "PT1H",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT6H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "Impact"
+    ],
+    "techniques": [],
+    "alertRuleTemplateName": null,
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT24H",
+        "matchingMethod": "Selected",
+        "groupByEntities": [],
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [
+          "ProjectId"
+        ]
+      }
+    },
+    "eventGroupingSettings": {
+      "aggregationKind": "AlertPerResult"
+    },
+    "customDetails": {
+      "ProjectId": "ProjectId",
+      "OldGrade": "OldGrade",
+      "NewGrade": "NewGrade",
+      "PostureScore": "PostureScore"
+    },
+    "entityMappings": [
+      {
+        "entityType": "AzureResource",
+        "fieldMappings": [
+          {
+            "identifier": "ResourceId",
+            "columnName": "AgentResourceId"
+          }
+        ]
+      },
+      {
+        "entityType": "Account",
+        "fieldMappings": [
+          {
+            "identifier": "Name",
+            "columnName": "Account"
+          }
+        ]
+      },
+      {
+        "entityType": "Host",
+        "fieldMappings": [
+          {
+            "identifier": "HostName",
+            "columnName": "Host"
+          }
+        ]
+      }
+    ]
+  }
+}

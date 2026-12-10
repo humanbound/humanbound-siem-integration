@@ -1,0 +1,79 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Humanbound: Critical AI Security Finding",
+    "description": "Triggers when a critical-severity finding is discovered by Humanbound AI security testing. Critical findings indicate exploitable vulnerabilities that require immediate attention.",
+    "severity": "High",
+    "enabled": true,
+    "query": "AISecurityEvents_CL\n| where EventType != 'connector.healthcheck'\n| where EventType == 'finding.created'\n| where Severity == 'critical'\n| project TimeGenerated, Title, Description, ProjectId, AgentResourceId, Account, Host, OwaspId, OwaspCategory, AtlasTechnique, NistFunction, EuAiActTier, Category, FindingId, EvidenceUrl, RawPayload",
+    "queryFrequency": "PT5M",
+    "queryPeriod": "PT5M",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT1H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "InitialAccess",
+      "Execution"
+    ],
+    "techniques": [],
+    "alertRuleTemplateName": null,
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT5H",
+        "matchingMethod": "Selected",
+        "groupByEntities": [],
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [
+          "ProjectId",
+          "OwaspId"
+        ]
+      }
+    },
+    "eventGroupingSettings": {
+      "aggregationKind": "AlertPerResult"
+    },
+    "customDetails": {
+      "ProjectId": "ProjectId",
+      "OwaspId": "OwaspId",
+      "OwaspCategory": "OwaspCategory",
+      "AtlasTechnique": "AtlasTechnique",
+      "EuAiActTier": "EuAiActTier",
+      "FindingId": "FindingId",
+      "Category": "Category",
+      "EvidenceUrl": "EvidenceUrl"
+    },
+    "entityMappings": [
+      {
+        "entityType": "AzureResource",
+        "fieldMappings": [
+          {
+            "identifier": "ResourceId",
+            "columnName": "AgentResourceId"
+          }
+        ]
+      },
+      {
+        "entityType": "Account",
+        "fieldMappings": [
+          {
+            "identifier": "Name",
+            "columnName": "Account"
+          }
+        ]
+      },
+      {
+        "entityType": "Host",
+        "fieldMappings": [
+          {
+            "identifier": "HostName",
+            "columnName": "Host"
+          }
+        ]
+      }
+    ]
+  }
+}

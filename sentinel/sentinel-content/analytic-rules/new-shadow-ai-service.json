@@ -1,0 +1,64 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Humanbound: New Shadow-AI Service Discovered",
+    "description": "Triggers when hb-scan discovers a new unsanctioned (shadow) AI service on an endpoint. Shadow AI is unmanaged attack surface Defender for Cloud AI-SPM does not inventory \u2014 unsanctioned assistants, local models, or unlisted MCP servers reaching company data.",
+    "severity": "Medium",
+    "enabled": true,
+    "query": "AISecurityEvents_CL\n| where EventType != 'connector.healthcheck'\n| where EventType == 'shadowai.found'\n| where Source == 'hbscan'\n| where Sanctioned == false\n| project TimeGenerated, Title, Description, AssetName, AssetKind, EndpointCount, Account, Host, OrganisationId, RawPayload",
+    "queryFrequency": "PT1H",
+    "queryPeriod": "PT1H",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT6H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "Discovery",
+      "InitialAccess"
+    ],
+    "techniques": [],
+    "alertRuleTemplateName": null,
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT24H",
+        "matchingMethod": "Selected",
+        "groupByEntities": [],
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [
+          "AssetName"
+        ]
+      }
+    },
+    "eventGroupingSettings": {
+      "aggregationKind": "AlertPerResult"
+    },
+    "customDetails": {
+      "AssetName": "AssetName",
+      "AssetKind": "AssetKind",
+      "EndpointCount": "EndpointCount"
+    },
+    "entityMappings": [
+      {
+        "entityType": "Host",
+        "fieldMappings": [
+          {
+            "identifier": "HostName",
+            "columnName": "Host"
+          }
+        ]
+      },
+      {
+        "entityType": "Account",
+        "fieldMappings": [
+          {
+            "identifier": "Name",
+            "columnName": "Account"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "run": {
+    "run_id": "run_abc123",
+    "org": "org1",
+    "device_id": "vm-eng-042",
+    "user": "jane@contoso.com",
+    "started_at": 1733700000,
+    "finished_at": 1733700300,
+    "version": "hb-scan/1.0"
+  },
+  "report": {
+    "schema": "hb-scan-report/v1",
+    "bom": {
+      "bomFormat": "CycloneDX",
+      "specVersion": "1.6",
+      "components": [
+        {
+          "type": "application",
+          "name": "DeepSeek (web)",
+          "properties": [
+            {"name": "hb:sanctioned", "value": "false"},
+            {"name": "hb:endpoints", "value": "3"}
+          ]
+        },
+        {
+          "type": "machine-learning-model",
+          "name": "Ollama llama3 (local)",
+          "properties": [
+            {"name": "sanctioned", "value": "false"},
+            {"name": "endpoints", "value": "2"}
+          ]
+        },
+        {
+          "type": "application",
+          "name": "GitHub Copilot",
+          "properties": [
+            {"name": "hb:sanctioned", "value": "true"},
+            {"name": "hb:endpoints", "value": "12"}
+          ]
+        }
+      ]
+    },
+    "findings": [],
+    "checks": [],
+    "posture": {"endpoint": 62, "hygiene": 71, "tested": 1, "compliance": {}},
+    "diff": null,
+    "sources": {
+      "browser": {
+        "included": true,
+        "components": [
+          {
+            "type": "application",
+            "name": "Cursor (unknown model)",
+            "properties": [
+              {"name": "hb:sanctioned", "value": "false"},
+              {"name": "hb:endpoints", "value": "5"}
+            ]
+          }
+        ],
+        "totals": {},
+        "finding_ids": []
+      }
+    }
+  }
+}
