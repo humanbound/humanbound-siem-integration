@@ -77,6 +77,7 @@ Events are delivered over HMAC-SHA256-signed webhooks. The hb-scan endpoint-disc
 | `drift.detected` | Behavioural drift in agent responses |
 | `campaign.completed` | Testing campaign finished |
 | `ascam.phase_changed` | Continuous-monitoring lifecycle transition |
+| `firewall.verdict` | Firewall decision on live agent traffic (pass, block or review) |
 | `shadowai.found` | Unsanctioned AI service discovered by hb-scan |
 
 ## Analytic rules
