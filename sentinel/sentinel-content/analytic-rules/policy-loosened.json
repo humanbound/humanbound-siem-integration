@@ -1,0 +1,76 @@
+{
+  "kind": "Scheduled",
+  "properties": {
+    "displayName": "Humanbound: Guardrail Policy Loosened Automatically",
+    "description": "Triggers when Humanbound applies a policy revision automatically and the agent's guardrail policy ends up looser: fewer restricted intents or more permitted ones. The change widens what the agent may do without a human approving it first; review it and revert it in Humanbound if it is not intended.",
+    "severity": "Medium",
+    "enabled": true,
+    "query": "AISecurityEvents_CL\n| where EventType != 'connector.healthcheck'\n| where EventType == 'policy.applied'\n| where tobool(RawPayload.loosened)\n| extend ProjectName = tostring(RawPayload.project_name), RestrictedBefore = toint(RawPayload.restricted_before), RestrictedAfter = toint(RawPayload.restricted_after), PermittedBefore = toint(RawPayload.permitted_before), PermittedAfter = toint(RawPayload.permitted_after), Confidence = todouble(RawPayload.confidence_score), RecommendationUrl = tostring(RawPayload.url)\n| project TimeGenerated, Title, Description, ProjectId, ProjectName, RestrictedBefore, RestrictedAfter, PermittedBefore, PermittedAfter, Confidence, RecommendationUrl, AgentResourceId, Account, Host, RawPayload",
+    "queryFrequency": "PT1H",
+    "queryPeriod": "PT1H",
+    "triggerOperator": "GreaterThan",
+    "triggerThreshold": 0,
+    "suppressionDuration": "PT6H",
+    "suppressionEnabled": false,
+    "tactics": [
+      "DefenseEvasion"
+    ],
+    "techniques": [],
+    "alertRuleTemplateName": null,
+    "incidentConfiguration": {
+      "createIncident": true,
+      "groupingConfiguration": {
+        "enabled": true,
+        "reopenClosedIncident": false,
+        "lookbackDuration": "PT24H",
+        "matchingMethod": "Selected",
+        "groupByEntities": [],
+        "groupByAlertDetails": [],
+        "groupByCustomDetails": [
+          "ProjectId"
+        ]
+      }
+    },
+    "eventGroupingSettings": {
+      "aggregationKind": "AlertPerResult"
+    },
+    "customDetails": {
+      "ProjectId": "ProjectId",
+      "ProjectName": "ProjectName",
+      "RestrictedBefore": "RestrictedBefore",
+      "RestrictedAfter": "RestrictedAfter",
+      "PermittedBefore": "PermittedBefore",
+      "PermittedAfter": "PermittedAfter",
+      "RecommendationUrl": "RecommendationUrl"
+    },
+    "entityMappings": [
+      {
+        "entityType": "AzureResource",
+        "fieldMappings": [
+          {
+            "identifier": "ResourceId",
+            "columnName": "AgentResourceId"
+          }
+        ]
+      },
+      {
+        "entityType": "Account",
+        "fieldMappings": [
+          {
+            "identifier": "Name",
+            "columnName": "Account"
+          }
+        ]
+      },
+      {
+        "entityType": "Host",
+        "fieldMappings": [
+          {
+            "identifier": "HostName",
+            "columnName": "Host"
+          }
+        ]
+      }
+    ]
+  }
+}
