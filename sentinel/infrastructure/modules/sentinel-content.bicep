@@ -57,6 +57,7 @@ var findingRegressedDef = loadJsonContent('../../sentinel-content/analytic-rules
 var postureGradeDropDef = loadJsonContent('../../sentinel-content/analytic-rules/posture-grade-drop.json')
 var driftDetectedDef = loadJsonContent('../../sentinel-content/analytic-rules/drift-detected.json')
 var newShadowAiDef = loadJsonContent('../../sentinel-content/analytic-rules/new-shadow-ai-service.json')
+var policyLoosenedDef = loadJsonContent('../../sentinel-content/analytic-rules/policy-loosened.json')
 
 resource criticalFindingRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
   name: guid(resourceGroup().id, 'humanbound-critical-finding')
@@ -91,6 +92,13 @@ resource newShadowAiRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
   scope: workspace
   kind: newShadowAiDef.kind
   properties: newShadowAiDef.properties
+}
+
+resource policyLoosenedRule 'Microsoft.SecurityInsights/alertRules@2023-11-01' = {
+  name: guid(resourceGroup().id, 'humanbound-policy-loosened')
+  scope: workspace
+  kind: policyLoosenedDef.kind
+  properties: policyLoosenedDef.properties
 }
 
 // =============================================================================

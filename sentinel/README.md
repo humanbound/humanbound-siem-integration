@@ -10,7 +10,7 @@ Microsoft Sentinel integration for the Humanbound AI Security platform. It strea
 | **Data Collection Endpoint + Rule** | Logs Ingestion API pipeline |
 | **Microsoft Sentinel** | Enabled on the workspace |
 | **CISO Dashboard** | Azure portal dashboard (`Microsoft.Portal/dashboards`): posture headline, AI-firewall decisions, pen-test findings, and shadow-AI coverage |
-| **5 Analytic Rules** | Incidents for critical findings, regressions, posture drops, drift, and new shadow-AI services — all entity-mapped |
+| **6 Analytic Rules** | Incidents for critical findings, regressions, posture drops, drift, new shadow-AI services, and automatically loosened guardrail policies — all entity-mapped |
 | **8 Hunting Queries** | OWASP categories, regressions, posture, drift, campaigns, time-to-remediation, shadow-AI inventory, framework coverage |
 | **Key Vault** | Holds the webhook HMAC secret and the Humanbound API key (managed-identity access) |
 | **Connector Function App** | Azure Function: HMAC-signed platform webhooks + gzip hb-scan reports → Logs Ingestion API |
@@ -78,6 +78,8 @@ Events are delivered over HMAC-SHA256-signed webhooks. The hb-scan endpoint-disc
 | `campaign.completed` | Testing campaign finished |
 | `ascam.phase_changed` | Continuous-monitoring lifecycle transition |
 | `firewall.verdict` | Firewall decision on live agent traffic (pass, block or review) |
+| `policy.applied` | Policy revision applied automatically |
+| `policy.reverted` | Automatically applied policy revision reverted by a user |
 | `shadowai.found` | Unsanctioned AI service discovered by hb-scan |
 
 ## Analytic rules
@@ -89,6 +91,7 @@ Events are delivered over HMAC-SHA256-signed webhooks. The hb-scan endpoint-disc
 | Posture Grade Drop | Security grade degraded | Medium | 1 hour |
 | Drift Detected | Behavioural drift in an agent | Medium | 1 hour |
 | New Shadow-AI Service | New unsanctioned AI service discovered | Medium | 1 hour |
+| Guardrail Policy Loosened | Automatic policy revision with fewer restricted or more permitted intents | Medium | 1 hour |
 
 ## File structure
 
@@ -112,7 +115,7 @@ sentinel/
 │
 ├── sentinel-content/
 │   ├── dashboard.json                  # CISO portal dashboard
-│   ├── analytic-rules/                 # 5 scheduled query rules
+│   ├── analytic-rules/                 # 6 scheduled query rules
 │   └── hunting-queries/                # 8 KQL queries
 │
 └── connector/
